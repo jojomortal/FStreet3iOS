@@ -1,0 +1,124 @@
+name: Build FStreet3iOS IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout FStreet3iOS
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          brew install ninja cmake pkg-config
+
+      - name: Download ReXGlue 0.13.1 macOS ARM64 SDK
+        run: |
+          mkdir -p deps/rexglue-sdk
+          curl -L "https://github.com" -o rexglue.tar.gz
+          tar -xzf rexglue.tar.gz -C deps/rexglue-sdk --strip-components=1 || tar -xzf rexglue.tar.gz -C deps/rexglue-sdk
+          if [ -d "deps/rexglue-sdk/rexglue-sdk" ]; then
+            mv deps/rexglue-sdk/rexglue-sdk/* deps/rexglue-sdk/
+          fi
+          chmod +x deps/rexglue-sdk/bin/rexglue
+
+      - name: Download MoltenVK 1.4.2
+        run: |
+          mkdir -p deps/moltenvk
+          curl -L "https://github.com" -o moltenvk.tar
+          tar -xf moltenvk.tar -C deps/moltenvk
+
+      - name: Stage default.xex and run ReXGlue codegen
+        env:
+          XEX_URL: ${{ secrets.XEX_URL }}
+        run: |
+          mkdir -p local/input local/templates/codegen local/src
+          curl -L "$XEX_URL" -o local/input/default.xex
+          python3 - << 'EOF'
+          import hashlib, json, shutil
+          from pathlib import Path
+
+          manifest = json.loads(Path("disc-manifest.json").read_text(encoding="utf-8"))
+          disc_key = next(iter(manifest["discs"]))
+          expected = manifest["discs"][disc_key]["executables"]["default.xex"]
+          actual = hashlib.sha256(Path("local/input/default.xex").read_bytes()).hexdigest()
+          if actual != expected:
+              raise SystemExit(f"SHA256 mismatch: expected {expected}, got {actual}")
+
+          shutil.copy2("fstreet3_manifest.toml", "local/fstreet3_manifest.toml")
+          shutil.copy2("templates/codegen/register_cpp.inja", "local/templates/codegen/register_cpp.inja")
+          shutil.copy2("mac-app/CMakeLists.txt", "local/CMakeLists.txt")
+          shutil.copy2("mac-app/main.cpp", "local/src/main.cpp")
+          shutil.copy2("renderer_options.h", "local/src/renderer_options.h")
+          print("Verified default.xex and staged files successfully!")
+          EOF
+          cd local
+          "$GITHUB_WORKSPACE/deps/rexglue-sdk/bin/rexglue" codegen fstreet3_manifest.toml
+
+      - name: Build patched ReXGlue iOS runtime
+        run: |
+          git clone --branch v0.13.1 --recurse-submodules https://github.com/rexglue/rexglue-sdk.git local/rexglue-source
+          for patch in runtime-patches/*.patch; do
+            git -C local/rexglue-source apply "$PWD/$patch"
+          done
+          MOLTENVK_IOS=$(find "$PWD/deps/moltenvk" -path "*/ios-arm64/libMoltenVK.a" | head -n 1)
+          IOS_SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          cmake -S local/rexglue-source -B local/runtime-ios -G Ninja \
+            -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=iphoneos \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=18.0 \
+            -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY -DCMAKE_MACOSX_BUNDLE=OFF \
+            -DCMAKE_BUILD_TYPE=Release -DREXGLUE_BUILD_TESTS=OFF -DREXGLUE_ENABLE_TRACY=OFF \
+            -DIconv_IS_BUILT_IN=OFF -DIconv_LIBRARY="$IOS_SDK/usr/lib/libiconv.tbd" \
+            -DREXGLUE_IOS_MOLTENVK_LIBRARY="$MOLTENVK_IOS"
+          cmake --build local/runtime-ios --parallel $(sysctl -n hw.ncpu) --target \
+            rexapp rexxam rexxbdm rexfilesystem rexapu rexhid rexui rexgpu-xenos-vulkan \
+            rexapu-sdl3 rexhid-sdl3 rexui-sdl3
+
+      - name: Clone and Build XeniOS for iOS (commit 0761cac)
+        run: |
+          git clone https://github.com deps/XeniOS
+          git -C deps/XeniOS checkout 0761cac
+          git -C deps/XeniOS submodule update --init --recursive
+          cmake -S deps/XeniOS -B deps/XeniOS/ios-release-build -G Ninja \
+            -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=iphoneos \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=18.0 \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+            -DXENIA_ENABLE_TESTS=OFF
+          cmake --build deps/XeniOS/ios-release-build --parallel $(sysctl -n hw.ncpu)
+
+      - name: Build Direct Metal Driver
+        run: |
+          chmod +x metal-driver/build-ios.sh
+          XENIOS_SOURCE="$PWD/deps/XeniOS" \
+          XENIOS_BUILD="$PWD/deps/XeniOS/ios-release-build" \
+          REXGLUE_SDK="$PWD/deps/rexglue-sdk" \
+          metal-driver/build-ios.sh
+
+      - name: Build FStreet3iOS App
+        run: |
+          cmake -S ios-app -B local/build-ios -G Ninja \
+            -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=iphoneos \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=18.0 \
+            -DCMAKE_BUILD_TYPE=Release -DREXGLUE_RECOMP_OPTIMIZATION=O1 \
+            -DREXGLUE_SDK="$PWD/deps/rexglue-sdk" \
+            -DREXGLUE_IOS_SOURCE="$PWD/local/rexglue-source" \
+            -DFSTREET3_METAL_DRIVER="$PWD/local/xenios-gpu/ios/librexgpu-xenos-metal.dylib"
+          cmake --build local/build-ios --parallel $(sysctl -n hw.ncpu)
+
+      - name: Package Unsigned IPA
+        run: |
+          mkdir -p Payload
+          APP_PATH=$(find local/build-ios -maxdepth 2 -name "*.app" | head -n 1)
+          cp -R "$APP_PATH" Payload/
+          zip -r FStreet3iOS-unsigned.ipa Payload
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FStreet3iOS-unsigned
+          path: FStreet3iOS-unsigned.ipa
+          retention-days: 5
