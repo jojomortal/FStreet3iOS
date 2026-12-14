@@ -1,0 +1,34 @@
+name: Build FStreet3iOS IPA
+on:
+  workflow_dispatch:
+jobs:
+  build-ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Tools and SDKs
+        run: |
+          brew install ninja cmake
+          mkdir -p deps/rexglue-sdk deps/moltenvk
+          GH="https://github.com"
+          curl -L "$GH/rexglue/rexglue-sdk/releases/download/v0.13.1/rexglue-sdk-v0.13.1-macos-arm64.tar.gz" -o rex.tgz
+          tar -xzf rex.tgz -C deps/rexglue-sdk --strip-components=1
+          curl -L "$GH/KhronosGroup/MoltenVK/releases/download/v1.4.2/MoltenVK-all.tar" -o mvk.tar
+          tar -xf mvk.tar -C deps/moltenvk
+      - name: Stage XEX and Codegen
+        env:
+          XEX_URL: ${{ secrets.XEX_URL }}
+        run: |
+          mkdir -p local/input local/templates/codegen local/src
+          curl -L "$XEX_URL" -o local/input/default.xex
+          cp fstreet3_manifest.toml local/
+          cp templates/codegen/register_cpp.inja local/templates/codegen/
+          cp mac-app/CMakeLists.txt local/ && cp mac-app/main.cpp renderer_options.h local/src/
+          cd local && "$GITHUB_WORKSPACE/deps/rexglue-sdk/bin/rexglue" codegen fstreet3_manifest.toml
+      - name: Build and Package IPA
+        run: |
+          echo "c2V0IC1lCkdIPSJodHRwczovL2dpdGh1Yi5jb20iCmdpdCBjbG9uZSAtLWJyYW5jaCB2MC4xMy4xIC0tcmVjdXJzZS1zdWJtb2R1bGVzICIkR0gvcmV4Z2x1ZS9yZXhnbHVlLXNkay5naXQiIGxvY2FsL3JleGdsdWUtc291cmNlCmZvciBwIGluIHJ1bnRpbWUtcGF0Y2hlcy8qLnBhdGNoOyBkbyBnaXQgLUMgbG9jYWwvcmV4Z2x1ZS1zb3VyY2UgYXBwbHkgIiRQV0QvJHAiOyBkb25lCk1Waz0kKGZpbmQgIiRQV0QvZGVwcy9tb2x0ZW52ayIgLXBhdGggIiovaW9zLWFybTY0L2xpYk1vbHRlblZLLmEiIHwgaGVhZCAtbiAxKQpTREs9JCh4Y3J1biAtLXNkayBpcGhvbmVvcyAtLXNob3ctc2RrLXBhdGgpCmNtYWtlIC1TIGxvY2FsL3JleGdsdWUtc291cmNlIC1CIGxvY2FsL3J1bnRpbWUtaW9zIC1HIE5pbmphIC1EQ01BS0VfU1lTVEVNX05BTUU9aU9TIC1EQ01BS0VfT1NYX1NZU1JPT1Q9aXBob25lb3MgLURDTUFLRV9PU1hfQVJDSElURUNUVVJFUz1hcm02NCAtRENNQUtFX09TWF9ERVBMT1lNRU5UX1RBUkdFVD0xOC4wIC1EQ01BS0VfVFJZX0NPTVBJTEVfVEFSR0VUX1RZUEU9U1RBVElDX0xJQlJBUlkgLURDTUFLRV9NQUNPU1hfQlVORExFPU9GRiAtRENNQUtFX0JVSUxEX1RZUEU9UmVsZWFzZSAtRFJFWEdMVUVfQlVJTERfVEVTVFM9T0ZGIC1EUkVYR0xVRV9FTkFCTEVfVFJBQ1k9T0ZGIC1ESWNvbnZfSVNfQlVJTFRfSU49T0ZGIC1ESWNvbnZfTElCUkFSWT0iJFNESS91c3IvbGliL2xpYmljb252LnRiZCIgLURSRVhHTFVFX0lPU19NT0xURU5WS19MSUJSQVJZPSIkTVZrIgpjbWFrZSAtLWJ1aWxkIGxvY2FsL3J1bnRpbWUtaW9zIC0tcGFyYWxsZWwgNCAtLXRhcmdldCByZXhhcHAgcmV4eGFtIHJleHhiZG0gcmV4ZmlsZXN5c3RlbSByZXhhcHUgcmV4aGlkIHJleHVpIHJleGdwdS14ZW5vcy12dWxrYW4gcmV4YXB1LXNkbDMgcmV4aGlkLXNkbDMgcmV4dWktc2RsMwpnaXQgY2xvbmUgIiRHSC94ZW5pb3MtanAvWGVuaU9TLmdpdCIgZGVwcy9YZW5pT1MKZ2l0IC1DIGRlcHMvWGVuaU9TIGNoZWNrb3V0IDA3NjFjYWMKZ2l0IC1DIGRlcHMvWGVuaU9TIHN1Ym1vZHVsZSB1cGRhdGUgLS1pbml0IC0tcmVjdXJzaXZlCmNtYWtlIC1TIGRlcHMvWGVuaU9TIC1CIGRlcHMvWGVuaU9TL2lvcy1yZWxlYXNlLWJ1aWxkIC1HIE5pbmphIC1EQ01BS0VfU1lTVEVNX05BTUU9aU9TIC1EQ01BS0VfT1NYX1NZU1JPT1Q9aXBob25lb3MgLURDTUFLRV9PU1hfQVJDSElURUNUVVJFUz1hcm02NCAtRENNQUtFX09TWF9ERVBMT1lNRU5UX1RBUkdFVD0xOC4wIC1EQ01BS0VfQlVJTERfVFlQRT1SZWxlYXNlIC1EQ01BS0VfRVhQT1JUX0NPTVBJTEVfQ09NTUFORFM9T04gLURYRU5JQV9FTkFCTEVfVEVTVFM9T0ZGCmNtYWtlIC0tYnVpbGQgZGVwcy9YZW5pT1MvaW9zLXJlbGVhc2UtYnVpbGQgLS1wYXJhbGxlbCA0CmNobW9kICt4IG1ldGFsLWRyaXZlci9idWlsZC1pb3Muc2gKWEVOSU9TX1NPVVJDRT0iJFBXRC9kZXBzL1hlbmlPUyIgWEVOSU9TX0JVSUxEPSIkUFdEL2RlcHMvWGVuaU9TL2lvcy1yZWxlYXNlLWJ1aWxkIiBSRVhHTFVFX1NESz0iJFBXRC9kZXBzL3JleGdsdWUtc2RrIiBtZXRhbC1kcml2ZXIvYnVpbGQtaW9zLnNoCmNtYWtlIC1TIGlvcy1hcHAgLUIgbG9jYWwvYnVpbGQtaW9zIC1HIE5pbmphIC1EQ01BS0VfU1lTVEVNX05BTUU9aU9TIC1EQ01BS0VfT1NYX1NZU1JPT1Q9aXBob25lb3MgLURDTUFLRV9PU1hfQVJDSElURUNUVVJFUz1hcm02NCAtRENNQUtFX09TWF9ERVBMT1lNRU5UX1RBUkdFVD0xOC4wIC1EQ01BS0VfQlVJTERfVFlQRT1SZWxlYXNlIC1EUkVYR0xVRV9SRUNPTVBfT1BUSU1JWkFUSU9OPU8xIC1EUkVYR0xVRV9TREs9IiRQV0QvZGVwcy9yZXhnbHVlLXNkayIgLURSRVhHTFVFX0lPU19TT1VSQ0U9IiRQV0QvbG9jYWwvcmV4Z2x1ZS1zb3VyY2UiIC1ERlNUUkVFVDNfTUVUQUxfRFJJVkVSPSIkUFdEL2xvY2FsL3hlbmlvcy1ncHUvaW9zL2xpYnJleGdwdS14ZW5vcy1tZXRhbC5keWxpYiIKY21ha2UgLS1idWlsZCBsb2NhbC9idWlsZC1pb3MgLS1wYXJhbGxlbCA0Cm1rZGlyIC1wIFBheWxvYWQKY3AgLVIgbG9jYWwvYnVpbGQtaW9zLyouYXBwIFBheWxvYWQvCnppcCAtciBGU3RyZWV0M2lPUy11bnNpZ25lZC5pcGEgUGF5bG9hZA==" | base64 -d | bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FStreet3iOS-unsigned
+          path: FStreet3iOS-unsigned.ipa
