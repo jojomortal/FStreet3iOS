@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
 jobs:
   build-ios:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - name: Cache Dependencies and Builds
@@ -21,7 +21,7 @@ jobs:
           brew install ninja cmake
           mkdir -p deps/rexglue-sdk deps/moltenvk
           GH="https://github.com"
-          curl -L "$GH/rexglue/rexglue-sdk/releases/download/v0.13.1/rexglue-sdk-0.13.1-mac-arm64.zip" -o rex.zip
+          curl -L "$GH/rexglue/rexglue-sdk/releases/download/v0.13.1/rexglue-sdk-0.13.1-mac-x64.zip" -o rex.zip
           unzip -q rex.zip -d deps/rexglue-sdk
           REX_BIN=$(find deps/rexglue-sdk -name "rexglue" -type f | head -n 1)
           mkdir -p deps/rexglue-sdk/bin && mv "$(dirname "$REX_BIN")/.."/* deps/rexglue-sdk/ 2>/dev/null || true
