@@ -17,17 +17,15 @@ jobs:
           key: ios-build-cache-v1
  
       - name: Setup Tools and SDKs
-        run: |
-          mkdir -p deps/rexglue-sdk deps/moltenvk
+       mkdir -p deps/rexglue-sdk/bin deps/moltenvk
             GH="https://github.com"
-            git clone --branch v0.13.1 --recurse-submodules "$GH/rexglue/rexglue-sdk.git" local/rexglue-source
-            cmake -S local/rexglue-source -B local/rexglue-host -G Ninja -DCMAKE_BUILD_TYPE=Release -DREXGLUE_BUILD_TESTS=OFF -DREXGLUE_ENABLE_TRACY=OFF
-            cmake --build local/rexglue-host --parallel 4 --target rexglue
-            mkdir -p deps/rexglue-sdk/bin
-            cp $(find local/rexglue-host -name "rexglue" -type f | head -n 1) deps/rexglue-sdk/bin/
             curl -L "$GH/KhronosGroup/MoltenVK/releases/download/v1.4.2/MoltenVK-all.tar" -o mvk.tar
             tar -xf mvk.tar -C deps/moltenvk
-   
+            MVK_MAC=$(find "$PWD/deps/moltenvk" -path "*/macos-arm64_x86_64/libMoltenVK.dylib" | head -n 1)
+            git clone --branch v0.13.1 --recurse-submodules "$GH/rexglue/rexglue-sdk.git" local/rexglue-source
+            cmake -S local/rexglue-source -B local/rexglue-host -G Ninja -DCMAKE_BUILD_TYPE=Release -DREXGLUE_BUILD_TESTS=OFF -DREXGLUE_ENABLE_TRACY=OFF -DCMAKE_PREFIX_PATH="$(dirname "$MVK_MAC")" -DCMAKE_LIBRARY_PATH="$(dirname "$MVK_MAC")"
+            cmake --build local/rexglue-host --parallel 4 --target rexglue
+            cp $(find local/rexglue-host -name "rexglue" -type f | head -n 1) deps/rexglue-sdk/bin/
       - name: Stage XEX and Codegen
         env:
           XEX_URL: ${{ secrets.XEX_URL }}
