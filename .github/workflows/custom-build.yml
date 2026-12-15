@@ -22,11 +22,9 @@ jobs:
             GH="https://github.com"
             curl -L "$GH/KhronosGroup/MoltenVK/releases/download/v1.4.2/MoltenVK-all.tar" -o mvk.tar
             tar -xf mvk.tar -C deps/moltenvk
-            MVK_MAC=$(find "$PWD/deps/moltenvk" -name "libMoltenVK.dylib" | head -n 1)
-            sudo mkdir -p /usr/local/lib && sudo cp "$MVK_MAC" /usr/local/lib/
+            brew install molten-vk
             git clone --branch v0.13.1 --recurse-submodules "$GH/rexglue/rexglue-sdk.git" local/rexglue-source
-            VK_INC=$(find "$PWD/deps/moltenvk" -name "vulkan.h" | head -n 1 | xargs dirname | xargs dirname)
-            cmake -S local/rexglue-source -B local/rexglue-host -G Ninja -DCMAKE_BUILD_TYPE=Release -DREXGLUE_BUILD_TESTS=OFF -DREXGLUE_ENABLE_TRACY=OFF -DVulkan_LIBRARY="$MVK_MAC" -DVulkan_MoltenVK_LIBRARY="$MVK_MAC" -DVulkan_INCLUDE_DIR="$VK_INC"
+            cmake -S local/rexglue-source -B local/rexglue-host -G Ninja -DCMAKE_BUILD_TYPE=Release -DREXGLUE_BUILD_TESTS=OFF -DREXGLUE_ENABLE_TRACY=OFF
             cmake --build local/rexglue-host --parallel 4 --target rexglue
             cp $(find local/rexglue-host -name "rexglue" -type f | head -n 1) deps/rexglue-sdk/bin/
       - name: Stage XEX and Codegen
