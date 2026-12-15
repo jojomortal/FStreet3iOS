@@ -13,7 +13,8 @@ jobs:
           GH="https://github.com"
           curl -L "$GH/rexglue/rexglue-sdk/releases/download/v0.13.1/rexglue-sdk-0.13.1-mac-arm64.zip" -o rex.zip
           unzip -q rex.zip -d deps/rexglue-sdk
-          if [ -d "deps/rexglue-sdk/rexglue-sdk" ]; then mv deps/rexglue-sdk/rexglue-sdk/* deps/rexglue-sdk/; fi
+          REX_BIN=$(find deps/rexglue-sdk -name "rexglue" -type f | head -n 1)
+          mkdir -p deps/rexglue-sdk/bin && mv "$(dirname "$REX_BIN")/.."/* deps/rexglue-sdk/ 2>/dev/null || true
           curl -L "$GH/KhronosGroup/MoltenVK/releases/download/v1.4.2/MoltenVK-all.tar" -o mvk.tar
           tar -xf mvk.tar -C deps/moltenvk
       - name: Stage XEX and Codegen
