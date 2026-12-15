@@ -17,7 +17,8 @@ jobs:
           key: ios-build-cache-v1
  
       - name: Setup Tools and SDKs
-       mkdir -p deps/rexglue-sdk/bin deps/moltenvk
+        run: | 
+            mkdir -p deps/rexglue-sdk/bin deps/moltenvk
             GH="https://github.com"
             curl -L "$GH/KhronosGroup/MoltenVK/releases/download/v1.4.2/MoltenVK-all.tar" -o mvk.tar
             tar -xf mvk.tar -C deps/moltenvk
