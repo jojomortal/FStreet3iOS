@@ -6,6 +6,16 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+      - name: Cache Dependencies and Builds
+        uses: actions/cache@v4
+        with:
+          path: |
+            deps
+            local/rexglue-source
+            local/runtime-ios
+            local/xenios-gpu
+          key: ios-build-cache-v1
+ 
       - name: Setup Tools and SDKs
         run: |
           brew install ninja cmake
