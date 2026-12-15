@@ -18,19 +18,19 @@ jobs:
  
       - name: Setup Tools and SDKs
         run: | 
-            mkdir -p deps/rexglue-sdk/bin deps/moltenvk
-            GH="https://github.com"
-            curl -L "$GH/KhronosGroup/MoltenVK/releases/download/v1.4.2/MoltenVK-all.tar" -o mvk.tar
-            tar -xf mvk.tar -C deps/moltenvk
-            brew install molten-vk vulkan-loader vulkan-headers
-            git clone --branch v0.13.1 --recurse-submodules "$GH/rexglue/rexglue-sdk.git" local/rexglue-source
-            cmake -S local/rexglue-source -B local/rexglue-host -G Ninja -DCMAKE_BUILD_TYPE=Release -DREXGLUE_BUILD_TESTS=OFF -DREXGLUE_ENABLE_TRACY=OFF -DCMAKE_PREFIX_PATH="$(brew --prefix)"
-            cmake --build local/rexglue-host --parallel 4 --target rexglue
-            cp $(find local/rexglue-host -name "rexglue" -type f | head -n 1) deps/rexglue-sdk/bin/
-      - name: Stage XEX and Codegen
-        env:
+          mkdir -p deps/rexglue-sdk/bin deps/moltenvk
+          GH="https://github.com"
+          HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_UPGRADE=1 brew install molten-vk vulkan-loader vulkan-headers
+          git clone --branch v0.13.1 --recurse-submodules "$GH/rexglue/rexglue-sdk.git" local/rexglue-source
+          sed -i '' 's/std::size(title\.words)/8/g' local/rexglue-source/src/kernel/xboxkrnl/xboxkrnl_crypt.cpp
+          cmake -S local/rexglue-source -B local/rexglue-host -G Ninja -DCMAKE_BUILD_TYPE=Release -DREXGLUE_BUILD_TESTS=OFF -DREXGLUE_ENABLE_TRACY=OFF -DCMAKE_PREFIX_PATH="$(brew --prefix)"
+          cmake --build local/rexglue-host --parallel 4 --target rexglue
+          cp $(find local/rexglue-host -name "rexglue" -type f | head -n 1) deps/rexglue-sdk/bin/
+          curl -L "$GH/KhronosGroup/MoltenVK/releases/download/v1.4.2/MoltenVK-all.tar" -o mvk.tar
+          tar -xf mvk.tar -C deps/moltenvk
+
           XEX_URL: ${{ secrets.XEX_URL }}
-        run: |
+          run: |
           mkdir -p local/input local/templates/codegen local/src
           curl -L "$XEX_URL" -o local/input/default.xex
           cp fstreet3_manifest.toml local/
