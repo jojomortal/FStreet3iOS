@@ -25,7 +25,8 @@ jobs:
             MVK_MAC=$(find "$PWD/deps/moltenvk" -name "libMoltenVK.dylib" | head -n 1)
             sudo mkdir -p /usr/local/lib && sudo cp "$MVK_MAC" /usr/local/lib/
             git clone --branch v0.13.1 --recurse-submodules "$GH/rexglue/rexglue-sdk.git" local/rexglue-source
-            cmake -S local/rexglue-source -B local/rexglue-host -G Ninja -DCMAKE_BUILD_TYPE=Release -DREXGLUE_BUILD_TESTS=OFF -DREXGLUE_ENABLE_TRACY=OFF -DCMAKE_PREFIX_PATH="$(dirname "$MVK_MAC")" -DCMAKE_LIBRARY_PATH="$(dirname "$MVK_MAC")"
+            VK_INC=$(find "$PWD/deps/moltenvk" -name "vulkan.h" | head -n 1 | xargs dirname | xargs dirname)
+            cmake -S local/rexglue-source -B local/rexglue-host -G Ninja -DCMAKE_BUILD_TYPE=Release -DREXGLUE_BUILD_TESTS=OFF -DREXGLUE_ENABLE_TRACY=OFF -DVulkan_LIBRARY="$MVK_MAC" -DVulkan_INCLUDE_DIR="$VK_INC"
             cmake --build local/rexglue-host --parallel 4 --target rexglue
             cp $(find local/rexglue-host -name "rexglue" -type f | head -n 1) deps/rexglue-sdk/bin/
       - name: Stage XEX and Codegen
