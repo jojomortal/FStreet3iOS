@@ -24,7 +24,7 @@ jobs:
             tar -xf mvk.tar -C deps/moltenvk
             brew install molten-vk vulkan-loader vulkan-headers
             git clone --branch v0.13.1 --recurse-submodules "$GH/rexglue/rexglue-sdk.git" local/rexglue-source
-            cmake -S local/rexglue-source -B local/rexglue-host -G Ninja -DCMAKE_BUILD_TYPE=Release -DREXGLUE_BUILD_TESTS=OFF -DREXGLUE_ENABLE_TRACY=OFF
+            cmake -S local/rexglue-source -B local/rexglue-host -G Ninja -DCMAKE_BUILD_TYPE=Release -DREXGLUE_BUILD_TESTS=OFF -DREXGLUE_ENABLE_TRACY=OFF -DCMAKE_PREFIX_PATH="$(brew --prefix)"
             cmake --build local/rexglue-host --parallel 4 --target rexglue
             cp $(find local/rexglue-host -name "rexglue" -type f | head -n 1) deps/rexglue-sdk/bin/
       - name: Stage XEX and Codegen
