@@ -55,7 +55,7 @@ jobs:
           MVK=$(find "$PWD/deps/moltenvk" -path "*/ios-arm64/libMoltenVK.a" | head -n 1)
           SDK=$(xcrun --sdk iphoneos --show-sdk-path)
           cmake -S local/rexglue-source -B local/runtime-ios -G Ninja -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=iphoneos -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=18.0 -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY -DCMAKE_MACOSX_BUNDLE=OFF -DCMAKE_BUILD_TYPE=Release -DREXGLUE_BUILD_TESTS=OFF -DREXGLUE_ENABLE_TRACY=OFF -DIconv_IS_BUILT_IN=OFF -DIconv_LIBRARY="$SDK/usr/lib/libiconv.tbd" -DREXGLUE_IOS_MOLTENVK_LIBRARY="$MVK"
-          cmake --build local/runtime-ios --parallel 4 --target rexapp rexkernel rexsystem rexxam rexxbdm rexfilesystem rexapu rexhid rexui rexgpu-xenos-vulkan rexapu-sdl3 rexhid-sdl3 rexui-sdl3
+                    cmake --build local/runtime-ios --parallel 4 --target rexapp rexkernel rexxam rexxbdm rexfilesystem rexapu rexhid rexui rexgpu-xenos-vulkan rexapu-sdl3 rexhid-sdl3 rexui-sdl3
                     GH="https://github.com"
           git clone "$GH/xenios-jp/XeniOS.git" deps/XeniOS
           git -C deps/XeniOS checkout 0761cac
