@@ -42,8 +42,7 @@ jobs:
          XEX_URL: ${{ secrets.XEX_URL }}
         run: |
           mkdir -p local/input local/templates/codegen local/src
-          pip3 install --break-system-packages -q gdown
-          gdown "$XEX_URL" -O local/input/default.xex
+          curl -L "$XEX_URL" -o local/input/default.xex
           head -c 4 local/input/default.xex | grep -q "XEX2" || (echo "Download falhou: nao e um XEX2 valido" && exit 1)
           cp fstreet3_manifest.toml local/
           cp templates/codegen/register_cpp.inja local/templates/codegen/
