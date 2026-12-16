@@ -15,7 +15,7 @@ jobs:
             local/runtime-ios
             local/xenios-gpu
           key: ios-build-cache-v1
- 
+          save-always: true
       - name: Setup Tools and SDKs
         run: | 
           mkdir -p deps/rexglue-sdk/bin deps/moltenvk
@@ -35,7 +35,9 @@ jobs:
          XEX_URL: ${{ secrets.XEX_URL }}
         run: |
           mkdir -p local/input local/templates/codegen local/src
-          curl -L "$XEX_URL" -o local/input/default.xex
+          pip3 install -q gdown
+          gdown --fuzzy "$XEX_URL" -O local/input/default.xex
+          head -c 4 local/input/default.xex | grep -q "XEX2" || (echo "Download falhou: nao e um XEX2 valido" && exit 1)
           cp fstreet3_manifest.toml local/
           cp templates/codegen/register_cpp.inja local/templates/codegen/
           cp mac-app/CMakeLists.txt local/ && cp mac-app/main.cpp renderer_options.h local/src/
