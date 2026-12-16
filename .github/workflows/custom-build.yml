@@ -26,7 +26,7 @@ jobs:
           sudo mkdir -p /usr/local/lib && sudo cp "$MVK_MAC" /usr/local/lib/
           VK_INC=$(find "$PWD/deps/moltenvk" -name "vulkan.h" | head -n 1 | xargs dirname | xargs dirname)
           git clone --branch v0.13.1 --recurse-submodules "$GH/rexglue/rexglue-sdk.git" local/rexglue-source
-          sed -i '' 's/std::size(title\.words)/8/g' local/rexglue-source/src/kernel/xboxkrnl/xboxkrnl_crypt.cpp
+          sed -i '' -e 's/std::size(title\.words)/8/g' -e 's/sizeof(host)/32/g' local/rexglue-source/src/kernel/xboxkrnl/xboxkrnl_crypt.cpp
           cmake -S local/rexglue-source -B local/rexglue-host -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-Wno-error" -DREXGLUE_BUILD_TESTS=OFF -DREXGLUE_ENABLE_TRACY=OFF -DVulkan_LIBRARY="$MVK_MAC" -DVulkan_MoltenVK_LIBRARY="$MVK_MAC" -DVulkan_MoltenVK_INCLUDE_DIR="$(dirname "$VK_INC")" -DVulkan_INCLUDE_DIR="$VK_INC"
           cmake --build local/rexglue-host --parallel 4 --target rexglue
           cp $(find local/rexglue-host -name "rexglue" -type f | head -n 1) deps/rexglue-sdk/bin/
