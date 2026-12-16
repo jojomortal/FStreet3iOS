@@ -9,12 +9,12 @@ jobs:
       - name: Cache Dependencies and Builds
         uses: actions/cache@v4
         with:
+          key: ios-sdk-ready-v1    
           path: |
-            deps
-            local/rexglue-source
-            local/runtime-ios
-            local/xenios-gpu
-            key: ios-sdk-ready-v1 
+              deps
+              local/rexglue-source
+              local/runtime-ios
+              local/xenios-gpu 
       - name: Setup Tools and SDKs
         run: | 
           mkdir -p deps/rexglue-sdk/bin deps/moltenvk
@@ -32,10 +32,11 @@ jobs:
       - name: Save SDK Cache Immediately
         uses: actions/cache/save@v4
         with:
-          path: |
-            deps
-            local/rexglue-source
           key: ios-sdk-ready-v1
+          path: |
+              deps
+              local/rexglue-source
+          
       - name: Stage XEX and Codegen
         env:
          XEX_URL: ${{ secrets.XEX_URL }}
