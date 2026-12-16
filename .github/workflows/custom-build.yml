@@ -60,10 +60,9 @@ jobs:
           git clone "$GH/xenios-jp/XeniOS.git" deps/XeniOS
           git -C deps/XeniOS checkout 0761cac
           git -C deps/XeniOS submodule update --init --recursive
-                              mkdir -p deps/XeniOS/host-archives
-          cmake -S deps/XeniOS/cmake/ios/host_tools -B deps/XeniOS/host-tools-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DXENIA_IOS_HOST_ARCHIVE_DIR="$PWD/deps/XeniOS/host-archives"
-          cmake --build deps/XeniOS/host-tools-build --parallel 4
-          cmake -S deps/XeniOS -B deps/XeniOS/ios-release-build -G Ninja -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=iphoneos -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=18.0 -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DXENIA_ENABLE_TESTS=OFF -DXENIA_IOS_HOST_SHADER_COMPILER="$PWD/deps/XeniOS/host-tools-build/bin/xenia-shader-compiler"
+                    cmake -S deps/XeniOS -B deps/XeniOS/host-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DXENIA_ENABLE_TESTS=OFF
+          cmake --build deps/XeniOS/host-build --parallel 4 --target xenia-shader-compiler
+          cmake -S deps/XeniOS -B deps/XeniOS/ios-release-build -G Ninja -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=iphoneos -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=18.0 -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DXENIA_ENABLE_TESTS=OFF -DXENIA_IOS_HOST_SHADER_COMPILER="$PWD/deps/XeniOS/host-build/bin/xenia-shader-compiler"
           cmake --build deps/XeniOS/ios-release-build --parallel 4
           chmod +x metal-driver/build-ios.sh
           XENIOS_SOURCE="$PWD/deps/XeniOS" XENIOS_BUILD="$PWD/deps/XeniOS/ios-release-build" REXGLUE_SDK="$PWD/deps/rexglue-sdk" metal-driver/build-ios.sh
