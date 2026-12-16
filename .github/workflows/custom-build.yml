@@ -29,7 +29,7 @@ jobs:
           sed -i '' -e 's/std::size(title\.words)/8/g' -e 's/sizeof(host)/32/g' local/rexglue-source/src/kernel/xboxkrnl/xboxkrnl_crypt.cpp
           cmake -S local/rexglue-source -B local/rexglue-host -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-Wno-error" -DREXGLUE_BUILD_TESTS=OFF -DREXGLUE_ENABLE_TRACY=OFF -DVulkan_LIBRARY="$MVK_MAC" -DVulkan_MoltenVK_LIBRARY="$MVK_MAC" -DVulkan_MoltenVK_INCLUDE_DIR="$(dirname "$VK_INC")" -DVulkan_INCLUDE_DIR="$VK_INC"
           cmake --build local/rexglue-host --parallel 4 --target rexglue
-          cp $(find local/rexglue-host -name "rexglue" -type f | head -n 1) deps/rexglue-sdk/bin/
+          cp $(find local -name "rexglue" -type f | head -n 1) deps/rexglue-sdk/bin/
       - name: Stage XEX and Codegen
         env:
          XEX_URL: ${{ secrets.XEX_URL }}
