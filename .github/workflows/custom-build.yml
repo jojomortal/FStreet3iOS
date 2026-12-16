@@ -14,8 +14,7 @@ jobs:
             local/rexglue-source
             local/runtime-ios
             local/xenios-gpu
-             key: ios-sdk-ready-v1
-          save-always: true
+            key: ios-sdk-ready-v1 
       - name: Setup Tools and SDKs
         run: | 
           mkdir -p deps/rexglue-sdk/bin deps/moltenvk
