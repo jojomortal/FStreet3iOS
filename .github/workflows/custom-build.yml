@@ -14,7 +14,7 @@ jobs:
             local/rexglue-source
             local/runtime-ios
             local/xenios-gpu
-          key: ios-build-cache-v1
+             key: ios-sdk-ready-v1
           save-always: true
       - name: Setup Tools and SDKs
         run: | 
@@ -30,13 +30,20 @@ jobs:
           cmake -S local/rexglue-source -B local/rexglue-host -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-Wno-error" -DREXGLUE_BUILD_TESTS=OFF -DREXGLUE_ENABLE_TRACY=OFF -DVulkan_LIBRARY="$MVK_MAC" -DVulkan_MoltenVK_LIBRARY="$MVK_MAC" -DVulkan_MoltenVK_INCLUDE_DIR="$(dirname "$VK_INC")" -DVulkan_INCLUDE_DIR="$VK_INC"
           cmake --build local/rexglue-host --parallel 4 --target rexglue
           cp $(find local -name "rexglue" -type f | head -n 1) deps/rexglue-sdk/bin/
+      - name: Save SDK Cache Immediately
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            deps
+            local/rexglue-source
+          key: ios-sdk-ready-v1
       - name: Stage XEX and Codegen
         env:
          XEX_URL: ${{ secrets.XEX_URL }}
         run: |
           mkdir -p local/input local/templates/codegen local/src
           pip3 install --break-system-packages -q gdown
-          gdown --fuzzy "$XEX_URL" -O local/input/default.xex
+          gdown "$XEX_URL" -O local/input/default.xex
           head -c 4 local/input/default.xex | grep -q "XEX2" || (echo "Download falhou: nao e um XEX2 valido" && exit 1)
           cp fstreet3_manifest.toml local/
           cp templates/codegen/register_cpp.inja local/templates/codegen/
