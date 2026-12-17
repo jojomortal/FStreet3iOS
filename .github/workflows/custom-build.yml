@@ -66,6 +66,8 @@ jobs:
                               echo "=== EXECUTAVEIS GERADOS ===" && find "$PWD/deps/XeniOS/host-build" -type f -perm +111 ! -name "*.dylib" ! -name "*.sh" ! -name "*.py"
           SHADER_COMP=$(find "$PWD/deps/XeniOS/host-build" -type f -perm +111 ! -name "*.dylib" ! -name "*.sh" ! -name "*.py" | grep -E "bin/|shader|glsl|slang" | head -n 1)
           echo "USANDO SHADER_COMP=$SHADER_COMP"
+                    mkdir -p deps/XeniOS/build/data_repos/SDL_GameControllerDB
+          curl -L "https://githubusercontent.com" -o deps/XeniOS/build/data_repos/SDL_GameControllerDB/gamecontrollerdb.txt
           cmake -S deps/XeniOS -B deps/XeniOS/ios-release-build -G Ninja -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=iphoneos -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=18.0 -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DXENIA_ENABLE_TESTS=OFF -DXENIA_IOS_HOST_SHADER_COMPILER="$SHADER_COMP"
           cmake --build deps/XeniOS/ios-release-build --parallel 4
           chmod +x metal-driver/build-ios.sh
