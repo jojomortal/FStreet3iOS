@@ -76,6 +76,8 @@ jobs:
                            mkdir -p deps/rexglue-sdk/include && cp -RL local/rexglue-source/include/* deps/rexglue-sdk/include/ && cp -RL local/rexglue-host/include/* deps/rexglue-sdk/include/ 2>/dev/null || true && cp -RL deps/XeniOS/third_party/imgui/*.h deps/rexglue-sdk/include/
           chmod +x metal-driver/build-ios.sh
           XENIOS_SOURCE="$PWD/deps/XeniOS" XENIOS_BUILD="$PWD/deps/XeniOS/ios-release-build" REXGLUE_SDK="$PWD/deps/rexglue-sdk" metal-driver/build-ios.sh
+                    mkdir -p deps/rexglue-sdk/lib/cmake/rexglue
+          cp -RL local/rexglue-source/cmake/* deps/rexglue-sdk/lib/cmake/rexglue/ 2>/dev/null || true && find local -name "*.cmake" -exec cp {} deps/rexglue-sdk/lib/cmake/rexglue/ \;
           cmake -S ios-app -B local/build-ios -G Ninja -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=iphoneos -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=18.0 -DCMAKE_BUILD_TYPE=Release -DREXGLUE_RECOMP_OPTIMIZATION=O1 -DREXGLUE_SDK="$PWD/deps/rexglue-sdk" -DREXGLUE_IOS_SOURCE="$PWD/local/rexglue-source" -DFSTREET3_METAL_DRIVER="$PWD/local/xenios-gpu/ios/librexgpu-xenos-metal.dylib"
           cmake --build local/build-ios --parallel 4
           mkdir -p Payload
