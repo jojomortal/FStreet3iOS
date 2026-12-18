@@ -9,12 +9,13 @@ jobs:
       - name: Cache Dependencies and Builds
         uses: actions/cache@v4
         with:
-          key: ios-sdk-ready-v2    
+          key: ios-xenios-ready-v1    
           path: |
               deps
               local/rexglue-source
               local/runtime-ios
-              local/xenios-gpu 
+              local/xenios-gpu
+              deps/XeniOS
       - name: Setup Tools and SDKs
         run: | 
           mkdir -p deps/rexglue-sdk/bin deps/moltenvk
@@ -32,11 +33,12 @@ jobs:
       - name: Save SDK Cache Immediately
         uses: actions/cache/save@v4
         with:
-          key: ios-sdk-ready-v1
+          key: ios-xenios-ready-v1
           path: |
               deps
               local/rexglue-source
-          
+              local/runtime-ios
+              deps/XeniOS
       - name: Stage XEX and Codegen
         env:
          XEX_URL: ${{ secrets.XEX_URL }}
@@ -71,7 +73,7 @@ jobs:
                     mkdir -p deps/XeniOS/build/data_repos/game-patches/patches deps/XeniOS/build/data_repos/SDL_GameControllerDB "deps/XeniOS/build/data_repos/xenia-manager-database/data/game-compatibility" && touch deps/XeniOS/build/data_repos/SDL_GameControllerDB/gamecontrollerdb.txt && sed -i '' 's/FATAL_ERROR/STATUS/g' deps/XeniOS/cmake/ios/App.cmake
                     cmake -S deps/XeniOS -B deps/XeniOS/ios-release-build -G Ninja -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=iphoneos -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=18.0 -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-fexperimental-library -Wno-error" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DXENIA_ENABLE_TESTS=OFF -DXENIA_IOS_HOST_SHADER_COMPILER="$SHADER_COMP"
           ninja -C deps/XeniOS/ios-release-build -j 4 -k 0 || true
-                    mkdir -p deps/rexglue-sdk/include && cp -RL local/rexglue-source/include/* deps/rexglue-sdk/include/ && cp -RL local/rexglue-host/include/* deps/rexglue-sdk/include/ 2>/dev/null || true
+                           mkdir -p deps/rexglue-sdk/include && cp -RL local/rexglue-source/include/* deps/rexglue-sdk/include/ && cp -RL local/rexglue-host/include/* deps/rexglue-sdk/include/ 2>/dev/null || true && cp -RL deps/XeniOS/third_party/imgui/*.h deps/rexglue-sdk/include/
           chmod +x metal-driver/build-ios.sh
           XENIOS_SOURCE="$PWD/deps/XeniOS" XENIOS_BUILD="$PWD/deps/XeniOS/ios-release-build" REXGLUE_SDK="$PWD/deps/rexglue-sdk" metal-driver/build-ios.sh
           cmake -S ios-app -B local/build-ios -G Ninja -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=iphoneos -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=18.0 -DCMAKE_BUILD_TYPE=Release -DREXGLUE_RECOMP_OPTIMIZATION=O1 -DREXGLUE_SDK="$PWD/deps/rexglue-sdk" -DREXGLUE_IOS_SOURCE="$PWD/local/rexglue-source" -DFSTREET3_METAL_DRIVER="$PWD/local/xenios-gpu/ios/librexgpu-xenos-metal.dylib"
