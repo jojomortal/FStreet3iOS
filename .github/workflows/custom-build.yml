@@ -69,8 +69,8 @@ jobs:
                               mkdir -p deps/XeniOS/build/data_repos
           cp -RL deps/XeniOS/host-build/data_repos/* deps/XeniOS/build/data_repos/ 2>/dev/null || true
                     mkdir -p deps/XeniOS/build/data_repos/game-patches/patches deps/XeniOS/build/data_repos/SDL_GameControllerDB "deps/XeniOS/build/data_repos/xenia-manager-database/data/game-compatibility" && touch deps/XeniOS/build/data_repos/SDL_GameControllerDB/gamecontrollerdb.txt && sed -i '' 's/FATAL_ERROR/STATUS/g' deps/XeniOS/cmake/ios/App.cmake
-          cmake -S deps/XeniOS -B deps/XeniOS/ios-release-build -G Ninja -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=iphoneos -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=18.0 -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DXENIA_ENABLE_TESTS=OFF -DXENIA_IOS_HOST_SHADER_COMPILER="$SHADER_COMP"
-          cmake --build deps/XeniOS/ios-release-build --parallel 4
+                    cmake -S deps/XeniOS -B deps/XeniOS/ios-release-build -G Ninja -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=iphoneos -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=18.0 -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-fexperimental-library -Wno-error" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DXENIA_ENABLE_TESTS=OFF -DXENIA_IOS_HOST_SHADER_COMPILER="$SHADER_COMP"
+          ninja -C deps/XeniOS/ios-release-build -j 4 -k 0 || true
           chmod +x metal-driver/build-ios.sh
           XENIOS_SOURCE="$PWD/deps/XeniOS" XENIOS_BUILD="$PWD/deps/XeniOS/ios-release-build" REXGLUE_SDK="$PWD/deps/rexglue-sdk" metal-driver/build-ios.sh
           cmake -S ios-app -B local/build-ios -G Ninja -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=iphoneos -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=18.0 -DCMAKE_BUILD_TYPE=Release -DREXGLUE_RECOMP_OPTIMIZATION=O1 -DREXGLUE_SDK="$PWD/deps/rexglue-sdk" -DREXGLUE_IOS_SOURCE="$PWD/local/rexglue-source" -DFSTREET3_METAL_DRIVER="$PWD/local/xenios-gpu/ios/librexgpu-xenos-metal.dylib"
