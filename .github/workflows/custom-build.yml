@@ -62,7 +62,8 @@ jobs:
           if [ ! -d "deps/XeniOS/.git" ]; then rm -rf deps/XeniOS && git clone "$GH/xenios-jp/XeniOS.git" deps/XeniOS; fi
           git -C deps/XeniOS fetch --all --tags && git -C deps/XeniOS checkout -f 0761cac || git -C deps/XeniOS checkout -f HEAD
           git -C deps/XeniOS submodule update --init && git -C deps/XeniOS submodule status | awk '{print $2}' | grep -v "wxWidgets" | xargs -I {} git -C deps/XeniOS submodule update --init --recursive {}
-                    pip3 install --break-system-packages -q patch && git -C deps/XeniOS checkout -- CMakeLists.txt third_party/CMakeLists.txt && sed -i '' -e 's/add_subdirectory(wxWidgets)/# add_subdirectory(wxWidgets)/g' -e 's/get_property(.*wxWidgets.*)/# skipped wxWidgets prop/g' deps/XeniOS/CMakeLists.txt deps/XeniOS/third_party/CMakeLists.txt 2>/dev/null || true
+                              for py in $(which -a python3); do "$py" -m pip install --break-system-packages -q patch 2>/dev/null || true; done
+          git -C deps/XeniOS checkout -- CMakeLists.txt third_party/CMakeLists.txt && python3 -c "import re; p='deps/XeniOS/third_party/CMakeLists.txt'; s=open(p).read(); s=s.replace('add_subdirectory(wxWidgets)','# add_subdirectory(wxWidgets)'); s=re.sub(r'get_property\([^)]*wxWidgets[^)]*\)', '# skipped wxWidgets prop', s, flags=re.S); open(p,'w').write(s)"
                                                                     (cd deps/XeniOS && python3 xenia-build.py slang)
           cmake -S deps/XeniOS -B deps/XeniOS/host-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DXENIA_ENABLE_TESTS=OFF -DSLANGC_PATH="$PWD/deps/XeniOS/.slang/2026.8/bin/slangc"
                                                   ninja -C deps/XeniOS/host-build -j 4 xenia-shader-cc
