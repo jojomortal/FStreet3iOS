@@ -61,7 +61,7 @@ jobs:
                     GH="https://github.com"
           if [ ! -d "deps/XeniOS/.git" ]; then rm -rf deps/XeniOS && git clone "$GH/xenios-jp/XeniOS.git" deps/XeniOS; fi
           git -C deps/XeniOS fetch --all --tags && git -C deps/XeniOS checkout -f 0761cac || git -C deps/XeniOS checkout -f HEAD
-          git -C deps/XeniOS submodule update --init --recursive
+          git -C deps/XeniOS submodule update --init && git -C deps/XeniOS submodule status | awk '{print $2}' | grep -v "wxWidgets" | xargs -I {} git -C deps/XeniOS submodule update --init --recursive {}
                                                                     (cd deps/XeniOS && python3 xenia-build.py slang)
           cmake -S deps/XeniOS -B deps/XeniOS/host-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DXENIA_ENABLE_TESTS=OFF -DSLANGC_PATH="$PWD/deps/XeniOS/.slang/2026.8/bin/slangc"
                                                   ninja -C deps/XeniOS/host-build -j 4 xenia-shader-cc
