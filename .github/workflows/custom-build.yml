@@ -62,7 +62,7 @@ jobs:
           if [ ! -d "deps/XeniOS/.git" ]; then rm -rf deps/XeniOS && git clone "$GH/xenios-jp/XeniOS.git" deps/XeniOS; fi
           git -C deps/XeniOS fetch --all --tags && git -C deps/XeniOS checkout -f 0761cac || git -C deps/XeniOS checkout -f HEAD
           git -C deps/XeniOS submodule update --init && git -C deps/XeniOS submodule status | awk '{print $2}' | grep -v "wxWidgets" | xargs -I {} git -C deps/XeniOS submodule update --init --recursive {}
-                                                            git -C deps/XeniOS checkout -- CMakeLists.txt third_party/CMakeLists.txt && mkdir -p deps/XeniOS/third_party/wxWidgets && echo "# dummy" > deps/XeniOS/third_party/wxWidgets/CMakeLists.txt
+                                                                      git -C deps/XeniOS checkout -- CMakeLists.txt third_party/CMakeLists.txt && mkdir -p deps/XeniOS/third_party/wxWidgets && python3 -c "mods=['base','core','aui','adv','html','xml','net','xrc','richtext','stc','propgrid','gl']; open('deps/XeniOS/third_party/wxWidgets/CMakeLists.txt','w').write('\n'.join(f'add_library(wx::{m} INTERFACE IMPORTED)' for m in mods))"
                     python3 -c "p='deps/XeniOS/tools/build/patch_asm_table.py'; open(p,'w').write('import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\n' + open(p).read())"
                                                                     (cd deps/XeniOS && python3 xenia-build.py slang)
           cmake -S deps/XeniOS -B deps/XeniOS/host-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DXENIA_ENABLE_TESTS=OFF -DSLANGC_PATH="$PWD/deps/XeniOS/.slang/2026.8/bin/slangc"
