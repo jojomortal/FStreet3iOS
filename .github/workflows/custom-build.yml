@@ -78,6 +78,8 @@ jobs:
                     cmake --build deps/XeniOS/ios-release-build --parallel 4 --target xenia-gpu-metal
                            mkdir -p deps/rexglue-sdk/include && cp -RL local/rexglue-source/include/* deps/rexglue-sdk/include/ && cp -RL local/rexglue-host/include/* deps/rexglue-sdk/include/ 2>/dev/null || true && cp -RL deps/XeniOS/third_party/imgui/*.h deps/rexglue-sdk/include/
           chmod +x metal-driver/build-ios.sh
+                    mkdir -p local/rexglue-source/out && ln -sfn "$PWD/local/runtime-ios" local/rexglue-source/out/ios-arm64
+          sed -i '' 's/| tail -3//g' metal-driver/build-ios.sh
           XENIOS_SOURCE="$PWD/deps/XeniOS" XENIOS_BUILD="$PWD/deps/XeniOS/ios-release-build" REXGLUE_SDK="$PWD/deps/rexglue-sdk" metal-driver/build-ios.sh
                     mkdir -p deps/rexglue-sdk/lib/cmake/rexglue
           cp -RL local/rexglue-source/cmake/* deps/rexglue-sdk/lib/cmake/rexglue/ 2>/dev/null || true && find local -name "*.cmake" -exec cp {} deps/rexglue-sdk/lib/cmake/rexglue/ \;
