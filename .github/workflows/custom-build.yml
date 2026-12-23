@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
 jobs:
   build-ios:
-    runs-on: macos-15-intel
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - name: Cache Dependencies and Builds
@@ -80,6 +80,7 @@ jobs:
           chmod +x metal-driver/build-ios.sh
                     mkdir -p local/rexglue-source/out && ln -sfn "$PWD/local/runtime-ios" local/rexglue-source/out/ios-arm64
           sed -i '' 's/| tail -3//g' metal-driver/build-ios.sh
+                    sed -i '' 's/\[:6\]//g; s/\[-230:\]//g; s/print(f"{len(jobs)}/if failed: import sys; sys.exit(1)\nprint(f"{len(jobs)}/g' metal-driver/recompile.py
           XENIOS_SOURCE="$PWD/deps/XeniOS" XENIOS_BUILD="$PWD/deps/XeniOS/ios-release-build" REXGLUE_SDK="$PWD/deps/rexglue-sdk" metal-driver/build-ios.sh
                     mkdir -p deps/rexglue-sdk/lib/cmake/rexglue
           cp -RL local/rexglue-source/cmake/* deps/rexglue-sdk/lib/cmake/rexglue/ 2>/dev/null || true && find local -name "*.cmake" -exec cp {} deps/rexglue-sdk/lib/cmake/rexglue/ \;
